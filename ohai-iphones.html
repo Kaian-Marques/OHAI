@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ohai iPhones — Acesso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070707;
+    --bg-2:#0d0d0d;
+    --surface:rgba(20,20,20,0.55);
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.18);
+    --text:#f5f5f5;
+    --muted:#8a8a8a;
+    --gold:#d4b87a;
+    --gold-soft:#c9a86a;
+    --gold-glow:rgba(212,184,122,0.35);
+    --danger:#e9847a;
+    --success:#8fd6a8;
+    --radius:16px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* Ambient background */
+  body::before,body::after{
+    content:"";
+    position:fixed;
+    border-radius:50%;
+    filter:blur(120px);
+    z-index:0;
+    pointer-events:none;
+  }
+  body::before{
+    width:520px;height:520px;
+    background:radial-gradient(circle,rgba(212,184,122,0.18),transparent 70%);
+    top:-180px;left:-120px;
+  }
+  body::after{
+    width:600px;height:600px;
+    background:radial-gradient(circle,rgba(212,184,122,0.10),transparent 70%);
+    bottom:-220px;right:-160px;
+  }
+
+  .grain{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+
+  /* Header */
+  header{
+    position:relative;z-index:5;
+    padding:28px 36px;
+    display:flex;align-items:center;justify-content:space-between;
+    opacity:0;transform:translateY(-12px);
+    animation:fadeDown .9s var(--ease) .1s forwards;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand-icon{
+    width:38px;height:38px;border-radius:10px;
+    display:grid;place-items:center;
+    background:linear-gradient(160deg,rgba(255,255,255,0.06),rgba(255,255,255,0.01));
+    border:1px solid var(--line);
+    box-shadow:0 0 24px rgba(212,184,122,0.08) inset;
+  }
+  .brand-icon svg{width:18px;height:auto}
+  .brand-name{
+    font-family:'Cormorant Garamond',serif;
+    font-size:22px;letter-spacing:.5px;font-weight:600;
+    background:linear-gradient(180deg,#f0dca5,#c9a86a 60%,#a8884d);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand-name em{font-style:italic;font-weight:500;opacity:.9}
+  .nav-tag{
+    font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* Main */
+  main{
+    position:relative;z-index:5;
+    flex:1;display:grid;place-items:center;
+    padding:24px 20px 56px;
+  }
+
+  .card{
+    width:100%;max-width:440px;
+    background:var(--surface);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:38px 34px 34px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.04) inset,
+      0 30px 80px -20px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(212,184,122,0.04);
+    opacity:0;transform:translateY(18px) scale(.985);
+    animation:rise 1s var(--ease) .25s forwards;
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(212,184,122,0.12),transparent 35%);
+    opacity:.5;mix-blend-mode:screen;
+  }
+
+  .card-head{text-align:center;margin-bottom:26px}
+  .eyebrow{
+    font-size:10.5px;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--gold);opacity:.85;
+  }
+  .title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:30px;font-weight:600;margin-top:8px;letter-spacing:.3px;
+  }
+  .subtitle{color:var(--muted);font-size:13.5px;margin-top:6px;font-weight:300}
+
+  /* Tabs */
+  .tabs{
+    position:relative;display:flex;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--line);
+    border-radius:999px;padding:5px;margin:0 0 26px;
+  }
+  .tab{
+    flex:1;background:none;border:0;cursor:pointer;
+    color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.08em;
+    text-transform:uppercase;padding:11px 0;border-radius:999px;
+    z-index:2;transition:color .4s var(--ease);
+    font-family:inherit;
+  }
+  .tab.active{color:#0a0a0a}
+  .tab-indicator{
+    position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);
+    background:linear-gradient(180deg,#e7cf94,#c9a86a);
+    border-radius:999px;
+    box-shadow:0 6px 20px -6px var(--gold-glow), 0 0 0 1px rgba(212,184,122,0.4) inset;
+    transition:transform .55s var(--ease);
+    z-index:1;left:5px;
+  }
+  .tabs[data-active="signup"] .tab-indicator{transform:translateX(100%)}
+
+  /* Forms */
+  form{display:flex;flex-direction:column;gap:14px}
+  form.hidden{display:none}
+
+  .field{
+    position:relative;
+    display:flex;align-items:center;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:rgba(255,255,255,0.02);
+    transition:border-color .35s var(--ease),background .35s var(--ease),box-shadow .35s var(--ease);
+  }
+  .field:hover{border-color:var(--line-strong)}
+  .field:focus-within{
+    border-color:rgba(212,184,122,0.55);
+    background:rgba(212,184,122,0.04);
+    box-shadow:0 0 0 4px rgba(212,184,122,0.08), 0 0 24px -6px var(--gold-glow);
+  }
+  .field svg{
+    width:16px;height:16px;color:var(--muted);
+    margin:0 4px 0 16px;flex-shrink:0;
+    transition:color .35s var(--ease);
+  }
+  .field:focus-within svg{color:var(--gold)}
+  .field input{
+    flex:1;background:transparent;border:0;outline:0;
+    color:var(--text);font-family:inherit;
+    font-size:14px;padding:15px 16px 15px 12px;
+    letter-spacing:.2px;
+  }
+  .field input::placeholder{color:#666;font-weight:300}
+
+  .field input:-webkit-autofill,
+  .field input:-webkit-autofill:hover,
+  .field input:-webkit-autofill:focus{
+    -webkit-text-fill-color:var(--text);
+    -webkit-box-shadow:0 0 0 1000px transparent inset;
+    transition:background-color 5000s ease-in-out 0s;
+  }
+
+  .row-helper{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;color:var(--muted);margin-top:-2px;
+  }
+  .row-helper a{color:var(--gold-soft);text-decoration:none;transition:color .3s}
+  .row-helper a:hover{color:#f0dca5}
+  .check{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .check input{accent-color:var(--gold)}
+
+  .btn{
+    position:relative;overflow:hidden;
+    margin-top:6px;
+    background:linear-gradient(180deg,#e7cf94,#c9a86a 55%,#a8884d);
+    color:#101010;border:0;cursor:pointer;
+    padding:15px 20px;border-radius:12px;
+    font-family:inherit;font-weight:600;font-size:13.5px;
+    letter-spacing:.18em;text-transform:uppercase;
+    box-shadow:0 10px 30px -10px var(--gold-glow), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    transition:transform .35s var(--ease),box-shadow .35s var(--ease),filter .35s var(--ease);
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 16px 40px -12px var(--gold-glow), 0 0 0 1px rgba(255,255,255,0.12) inset}
+  .btn:active{transform:translateY(0) scale(.99)}
+  .btn::after{
+    content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,0.45),transparent);
+    transform:skewX(-20deg);
+    transition:left .8s var(--ease);
+  }
+  .btn:hover::after{left:140%}
+
+  .divider{
+    display:flex;align-items:center;gap:12px;
+    margin:18px 0 4px;font-size:11px;letter-spacing:.32em;
+    color:var(--muted);text-transform:uppercase;
+  }
+  .divider::before,.divider::after{
+    content:"";flex:1;height:1px;background:var(--line);
+  }
+
+  .foot-note{
+    text-align:center;font-size:12.5px;color:var(--muted);margin-top:14px;
+  }
+  .link-gold{
+    color:var(--gold-soft);background:none;border:0;cursor:pointer;
+    font:inherit;padding:0;transition:color .3s;
+  }
+  .link-gold:hover{color:#f0dca5}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);
+    background:rgba(15,15,15,0.92);
+    border:1px solid var(--line-strong);
+    backdrop-filter:blur(14px);
+    color:var(--text);padding:13px 22px;border-radius:999px;
+    font-size:13px;letter-spacing:.2px;z-index:50;
+    opacity:0;pointer-events:none;
+    transition:opacity .4s var(--ease),transform .4s var(--ease);
+    display:flex;align-items:center;gap:10px;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.8);
+    max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  .toast .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold-glow)}
+  .toast.error .dot{background:var(--danger);box-shadow:0 0 10px rgba(233,132,122,0.4)}
+  .toast.success .dot{background:var(--success);box-shadow:0 0 10px rgba(143,214,168,0.4)}
+
+  /* Field error */
+  .field.error{border-color:rgba(233,132,122,0.55);background:rgba(233,132,122,0.04)}
+  .field.error svg{color:var(--danger)}
+
+  footer{
+    position:relative;z-index:5;
+    text-align:center;padding:20px;
+    font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#555;
+  }
+
+  /* Animations */
+  @keyframes fadeDown{to{opacity:1;transform:translateY(0)}}
+  @keyframes rise{to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  form:not(.hidden){animation:fadeIn .5s var(--ease)}
+
+  /* Responsive */
+  @media (max-width:520px){
+    header{padding:22px 22px}
+    .brand-name{font-size:20px}
+    .nav-tag{display:none}
+    .card{padding:32px 24px 28px;border-radius:20px}
+    .title{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <!-- iPhone silhouette -->
+      <svg viewBox="0 0 24 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="22" height="34" rx="5" stroke="#d4b87a" stroke-width="1.4" fill="rgba(255,255,255,0.04)"/>
+        <rect x="9" y="3.4" width="6" height="1.4" rx="0.7" fill="#d4b87a" opacity="0.7"/>
+        <circle cx="18.5" cy="4.1" r="0.6" fill="#d4b87a" opacity="0.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">Ohai <em>iPhones</em></div>
+    </div>
+  </div>
+  <div class="nav-tag">Premium Access</div>
+</header>
+
+<main>
+  <section class="card" aria-label="Autenticação">
+    <div class="card-head">
+      <div class="eyebrow" id="eyebrow">Bem-vindo</div>
+      <h1 class="title" id="title">Acesse sua conta</h1>
+      <p class="subtitle" id="subtitle">Entre para continuar sua experiência exclusiva.</p>
+    </div>
+
+    <div class="tabs" data-active="login" role="tablist">
+      <span class="tab-indicator" aria-hidden="true"></span>
+      <button class="tab active" data-target="login" role="tab" aria-selected="true">Entrar</button>
+      <button class="tab" data-target="signup" role="tab" aria-selected="false">Cadastrar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="form-login" novalidate>
+      <div class="field" data-field="email">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <input type="email" name="email" placeholder="E-mail" autocomplete="email" required />
+      </div>
+      <div class="field" data-field="password">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input type="password" name="password" placeholder="Senha" autocomplete="current-password" required />
+      </div>
+      <div class="row-helper">
+        <label class="check"><input type="checkbox" /> <span>Lembrar de mim</span></label>
+        <a href="#" onclick="event.preventDefault();notify('Entre em contato pelo suporte para recuperação.','info')">Esqueci a senha</a>
+      </div>
+      <button type="submit" class="btn">Entrar</button>
+      <div class="divider">ou</div>
+      <p class="foot-note">Ainda não possui uma conta? <button type="button" class="link-gold" onclick="switchTab('signup')">Cadastre-se</button></p>
+    </form>
+
+    <!-- SIGNUP -->
+    <form id="form-signup" class="hidden" novalidate>
+      <div class="field" data-field="email">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <input type="email" name="email" placeholder="E-mail" autocomplete="email" required />
+      </div>
+      <div class="field" data-field="password">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input type="password" name="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="new-password" required />
+      </div>
+      <div class="field" data-field="confirm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <input type="password" name="confirm" placeholder="Confirmar senha" autocomplete="new-password" required />
+      </div>
+      <button type="submit" class="btn">Criar conta</button>
+      <div class="divider">ou</div>
+      <p class="foot-note">Já possui conta? <button type="button" class="link-gold" onclick="switchTab('login')">Entrar</button></p>
+    </form>
+  </section>
+</main>
+
+<footer>© Ohai iPhones · Experiência Premium</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="dot"></span>
+  <span id="toast-msg">—</span>
+</div>
+
+<script>
+  const STORAGE_KEY = 'ohai_accounts_v1';
+  const SESSION_KEY = 'ohai_session_v1';
+
+  const tabs = document.querySelector('.tabs');
+  const tabBtns = tabs.querySelectorAll('.tab');
+  const formLogin = document.getElementById('form-login');
+  const formSignup = document.getElementById('form-signup');
+  const titleEl = document.getElementById('title');
+  const subtitleEl = document.getElementById('subtitle');
+  const eyebrowEl = document.getElementById('eyebrow');
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-msg');
+
+  const COPY = {
+    login:  {eyebrow:'Bem-vindo', title:'Acesse sua conta', subtitle:'Entre para continuar sua experiência exclusiva.'},
+    signup: {eyebrow:'Novo membro', title:'Crie sua conta', subtitle:'Cadastre-se para acessar o universo Ohai.'},
+  };
+
+  function switchTab(target){
+    tabs.dataset.active = target;
+    tabBtns.forEach(b=>{
+      const active = b.dataset.target === target;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active);
+    });
+    if(target==='login'){formLogin.classList.remove('hidden');formSignup.classList.add('hidden');}
+    else{formSignup.classList.remove('hidden');formLogin.classList.add('hidden');}
+    const c = COPY[target];
+    eyebrowEl.textContent = c.eyebrow;
+    titleEl.textContent = c.title;
+    subtitleEl.textContent = c.subtitle;
+    clearErrors(formLogin);clearErrors(formSignup);
+  }
+  tabBtns.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.target)));
+
+  let toastTimer;
+  function notify(message, type='info'){
+    toast.classList.remove('error','success');
+    if(type==='error')toast.classList.add('error');
+    if(type==='success')toast.classList.add('success');
+    toastMsg.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove('show'), 3600);
+  }
+  window.notify = notify;
+  window.switchTab = switchTab;
+
+  function getAccounts(){
+    try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch{return []}
+  }
+  function saveAccounts(list){localStorage.setItem(STORAGE_KEY, JSON.stringify(list))}
+
+  function isEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
+
+  function markError(form, name, on=true){
+    const f = form.querySelector(`[data-field="${name}"]`);
+    if(f) f.classList.toggle('error', on);
+  }
+  function clearErrors(form){form.querySelectorAll('.field.error').forEach(f=>f.classList.remove('error'))}
+
+  // Live clear on input
+  document.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>{
+      const f = inp.closest('.field');
+      if(f) f.classList.remove('error');
+    });
+  });
+
+  formLogin.addEventListener('submit', e=>{
+    e.preventDefault();
+    clearErrors(formLogin);
+    const data = new FormData(formLogin);
+    const email = String(data.get('email')||'').trim().toLowerCase();
+    const password = String(data.get('password')||'');
+
+    let ok = true;
+    if(!isEmail(email)){markError(formLogin,'email');ok=false}
+    if(password.length<1){markError(formLogin,'password');ok=false}
+    if(!ok) return notify('Preencha os campos corretamente.','error');
+
+    const acc = getAccounts().find(a=>a.email===email);
+    if(!acc){markError(formLogin,'email');return notify('Conta não encontrada. Cadastre-se primeiro.','error')}
+    if(acc.password !== password){markError(formLogin,'password');return notify('Senha incorreta.','error')}
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({email, at:Date.now()}));
+    notify('Bem-vindo, '+email.split('@')[0]+'.', 'success');
+    formLogin.reset();
+  });
+
+  formSignup.addEventListener('submit', e=>{
+    e.preventDefault();
+    clearErrors(formSignup);
+    const data = new FormData(formSignup);
+    const email = String(data.get('email')||'').trim().toLowerCase();
+    const password = String(data.get('password')||'');
+    const confirm = String(data.get('confirm')||'');
+
+    let ok = true;
+    if(!isEmail(email)){markError(formSignup,'email');ok=false}
+    if(password.length<6){markError(formSignup,'password');ok=false}
+    if(password!==confirm){markError(formSignup,'confirm');ok=false}
+    if(!ok){
+      if(password && confirm && password!==confirm) return notify('As senhas não coincidem.','error');
+      if(password && password.length<6) return notify('A senha deve ter no mínimo 6 caracteres.','error');
+      return notify('Verifique os campos destacados.','error');
+    }
+
+    const list = getAccounts();
+    if(list.some(a=>a.email===email)){markError(formSignup,'email');return notify('Já existe uma conta com este e-mail.','error')}
+
+    list.push({email, password, createdAt:Date.now()});
+    saveAccounts(list);
+    notify('Conta criada com sucesso. Faça seu login.','success');
+    formSignup.reset();
+    setTimeout(()=>switchTab('login'), 900);
+  });
+</script>
+</body>
+</html>
